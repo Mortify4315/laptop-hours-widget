@@ -29,11 +29,15 @@ You need macOS 12 or later.
 
 ## Settings
 
-Edit the lines at the top of `laptop-hours.widget/index.jsx`: colours, size, position, and how many minutes count as away. On a bright wallpaper, set `INK` to `"#10141f"`.
+Edit `laptop-hours.widget/lib/settings.js`: colours, size, position, and how many minutes count as away. On a bright wallpaper, set `INK` to `"#10141f"`.
+
+## Updates
+
+The widget updates itself. Once an hour it checks this repository for a new version, and it keeps your settings and hours. A version is only handed out after it has passed an automatic test on real Macs. Set `AUTO_UPDATE` to `false` in the settings to stay on the version you have.
 
 ## Privacy
 
-The widget asks macOS how long ago the last input was. It does not see which app you use or what you type, needs no special permission, and sends nothing anywhere. It stores one line per active minute in `~/Library/Application Support/Laptop Hours/minutes.txt`.
+The widget asks macOS how long ago the last input was. It does not see which app you use or what you type, and needs no special permission. Your hours never leave your Mac: the only connection it makes is the update check, which downloads one file from GitHub. It stores one line per active minute in `~/Library/Application Support/Laptop Hours/minutes.txt`.
 
 ## License
 

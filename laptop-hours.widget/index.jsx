@@ -1,16 +1,11 @@
 // Laptop Hours: how long you were at your Mac today, this week and over the last months.
-// Needs Übersicht (https://tracesof.net/uebersicht). Nothing leaves your Mac.
+// Needs Übersicht (https://tracesof.net/uebersicht). Your hours never leave your Mac.
 // The big digits are a subset of League Gothic, see OFL.txt.
 
-// ---- Change these if you like ----
-const INK = "#ffffff"; // text and squares. Bright wallpaper: try "#10141f"
-const NOW = "#ffd166"; // the current hour
-const SIZE = 1; // 0.8 = smaller, 1.2 = bigger
-const LEFT = 48; // distance from the left edge, in px
-const TOP = 40; // distance from the top edge, in px
-const AWAY_AFTER = 5; // minutes without keyboard or mouse that count as away
-// ----------------------------------
+// Colours, size and position are in lib/settings.js. Updates replace this file.
+import * as settings from "./lib/settings";
 
+const { INK = "#ffffff", NOW = "#ffd166", SIZE = 1, LEFT = 48, TOP = 40, AWAY_AFTER = 5 } = settings;
 const WEEKS = 36;
 
 // Runs every 20 seconds. Writes one line per minute in which the keyboard or mouse was used,
@@ -152,3 +147,4 @@ export const render = ({ output, error }) => {
     </svg>
   );
 };
+// end of laptop-hours

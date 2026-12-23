@@ -2,15 +2,21 @@
 
 You are probably here because someone asked you to install this widget on their Mac. Do the steps in order, run the checks yourself, and stop only where a step says to ask.
 
-The product is one file, `laptop-hours.widget/index.jsx`, which runs inside the free app Übersicht. There is nothing to build.
+The product is the folder `laptop-hours.widget`, which runs inside the free app Übersicht. There is nothing to build.
 
-**Status:** tested with Übersicht's own server on Linux and a simulated `ioreg`, not yet on a real Mac. If a check fails, trust what you see on the Mac over this file.
+| File | What |
+|---|---|
+| `index.jsx` | The widget: counts and draws. Replaced by updates. |
+| `update.jsx` | Downloads a new `index.jsx` from the `release` branch once an hour. Shows nothing. |
+| `lib/settings.js` | The person's settings. Never touched by updates. |
+
+If a check fails, trust what you see on the Mac over this file.
 
 ## Install
 
 Never use `sudo`, and never change privacy or security settings. Nothing here needs either.
 
-Step 3 reuses the variables `widgets`, `new` and `old`. If your tool starts a new shell for every command, set them again or use the full paths.
+Step 3 reuses the variables `widgets` and `new`. If your tool starts a new shell for every command, set them again or use the full paths.
 
 ### 1. Check the Mac
 
@@ -60,17 +66,11 @@ If that folder does not exist, or the person already uses Übersicht with anothe
 
 ```bash
 src=$(mktemp -d)
-curl -fL https://github.com/Mortify4315/laptop-hours-widget/archive/refs/heads/main.tar.gz | tar -xz -C "$src"
-new="$src/laptop-hours-widget-main/laptop-hours.widget"
-old="$widgets/laptop-hours.widget/index.jsx"
-[ -f "$old" ] && sed -n '/Change these/,/^\/\/ ------/p' "$old"
-```
-
-If the last line printed settings, this is an update: copy those values into the top of `"$new/index.jsx"` first, so the person keeps them. Then:
-
-```bash
-mkdir -p "$widgets/laptop-hours.widget"
-cp "$new/index.jsx" "$widgets/laptop-hours.widget/index.jsx"
+curl -fL https://github.com/Mortify4315/laptop-hours-widget/archive/refs/heads/release.tar.gz | tar -xz -C "$src"
+new="$src/laptop-hours-widget-release/laptop-hours.widget"
+mkdir -p "$widgets/laptop-hours.widget/lib"
+[ -f "$widgets/laptop-hours.widget/lib/settings.js" ] || cp "$new/lib/settings.js" "$widgets/laptop-hours.widget/lib/"
+cp "$new/index.jsx" "$new/update.jsx" "$widgets/laptop-hours.widget/"
 osascript -e 'tell application id "tracesOf.Uebersicht" to refresh'
 ```
 
@@ -90,7 +90,7 @@ The date and time in both lines must match, give or take a minute.
 
 ### 5. Ask the person to look at the desktop
 
-It sits in the top left corner and is about 620 by 540 px. Ask if it is there, easy to read, and in a good place. Change the constants at the top of the installed `index.jsx` if not:
+It sits in the top left corner and is about 620 by 540 px. Ask if it is there, easy to read, and in a good place. Change the installed `lib/settings.js` if not:
 
 | Wish | Constant |
 |---|---|
@@ -112,7 +112,8 @@ Tell the person, in their language:
 
 - It counts from now on, so the heat maps start empty and fill up over days.
 - 5 minutes without keyboard, mouse or trackpad counts as away. Watching a video does not count.
-- Nothing leaves the Mac, and it does not record apps or typing.
+- The hours never leave the Mac, and it does not record apps or typing.
+- It updates itself: once an hour it checks GitHub for a new version that passed the automatic test. `AUTO_UPDATE = false` in `lib/settings.js` turns that off.
 
 ## Troubleshooting
 
@@ -120,14 +121,14 @@ Tell the person, in their language:
 |---|---|
 | "Laptop Hours can't read your activity" | Run the `ioreg` command from step 1. If it prints nothing, look at `ioreg -c IOHIDSystem \| grep -i idle` and adjust the `idle=` line in `index.jsx`. If it does print a number, check that `~/Library/Application Support/Laptop Hours/minutes.txt` is writable. |
 | No widget at all | Check that Übersicht is running and that the file is in the folder set in its preferences. In the menu bar icon, check that the widget is not hidden. |
-| A red error on the desktop | It names the line in `index.jsx`. Most often a constant was edited badly. |
+| A red error on the desktop | It names the file and line. Most often `lib/settings.js` was edited badly. |
 | Hours are missing | Übersicht was not running, or there was no input for `AWAY_AFTER` minutes. |
 
-If you had to change the code to make it work on a real Mac, tell the person what you changed, so they can pass it on to the author. Do not open an issue or pull request unless they ask.
+If you had to change `index.jsx` to make it work, set `AUTO_UPDATE = false`, because the next update would undo your change. Tell the person what you changed, so they can pass it on to the author. Do not open an issue or pull request unless they ask.
 
 ## Update
 
-Repeat steps 3 to 5. The recorded hours are kept.
+It updates itself. To force it, repeat steps 3 to 5: settings and recorded hours are kept.
 
 ## Uninstall
 
@@ -135,6 +136,9 @@ Delete `laptop-hours.widget` from the widgets folder. Ask before you delete `~/L
 
 ## Changing the code
 
+- A push to `main` runs `tests/mac.sh` on real Macs in GitHub Actions. Only if it passes does the `release` branch move, and every installed widget picks that up within an hour. Never push to `release` by hand.
+- `update.jsx` does not update itself, so keep it small and right. `index.jsx` must end with the line `// end of laptop-hours`, or the updater ignores it.
+- A new setting needs a default in the destructuring at the top of `index.jsx`, because installed `lib/settings.js` files do not get it.
 - `command` runs in `bash` every 20 seconds with macOS tools only (`ioreg`, `awk`, `tail`, `cut`, `date`). Keep it working with bash 3.2 and BSD awk, and print nothing to stderr: Übersicht treats that as an error.
 - One line in `minutes.txt` is `<epoch minute> <YYYY-MM-DD> <HH:MM>` in local time. Übersicht runs the widget once per display, so duplicate lines can appear and are skipped when reading.
 - `render` gets the lines `H` (minutes per hour), `S` (stretches without a break) and `N` (the current minute), or a single `E` when the activity cannot be read.

@@ -1,0 +1,30 @@
+# Every push to main is tested on a real Mac. Only when that passes does the release branch move,
+# and installed widgets update themselves from the release branch.
+name: Test and release
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+concurrency: { group: "release-${{ github.ref }}" }
+permissions: { contents: read }
+jobs:
+  mac:
+    strategy: { matrix: { os: [macos-latest, macos-14] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tests/mac.sh
+        env: { TZ: Asia/Jakarta }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "shots-${{ matrix.os }}", path: shots }
+  release:
+    needs: mac
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: git push origin HEAD:refs/heads/release
