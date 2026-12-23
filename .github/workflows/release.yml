@@ -5,20 +5,25 @@ on:
   push: { branches: [main] }
   pull_request:
   workflow_dispatch:
-concurrency: { group: "release-${{ github.ref }}" }
+concurrency: { group: "release-${{ github.ref }}", cancel-in-progress: true }
 permissions: { contents: read }
 jobs:
   mac:
-    strategy: { fail-fast: false, matrix: { os: [macos-latest, macos-15-intel] } }
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 12
-    steps:
+    runs-on: macos-15-intel
+    timeout-minutes: 8
+    steps: &steps
       - uses: actions/checkout@v4
       - run: bash tests/mac.sh
+        timeout-minutes: 6
         env: { TZ: Asia/Jakarta }
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "shots-${{ matrix.os }}", path: shots }
+        with: { name: "shots-${{ github.job }}", path: shots }
+  # Extra check. Not needed for a release, because these machines are often not available.
+  mac-arm:
+    runs-on: macos-15
+    timeout-minutes: 8
+    steps: *steps
   release:
     needs: mac
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

@@ -47,13 +47,11 @@ curl -fL -o "$tmp/u.zip" https://tracesof.net/uebersicht/releases/Uebersicht-1.6
 ditto -xk "$tmp/u.zip" "$tmp" && mv "$tmp"/*bersicht.app /Applications/
 ```
 
-Then start it once, so it creates its widgets folder:
+Then start it once, so it creates its widgets folder. The first time, macOS asks whether to open an app downloaded from the internet, and `open` waits for the answer. Tell the person to click **Open** before you run this:
 
 ```bash
 open /Applications/*bersicht.app && sleep 5
 ```
-
-If macOS shows a dialog about opening a downloaded app, ask the person to confirm it.
 
 ### 3. Copy the widget
 
@@ -136,7 +134,7 @@ Delete `laptop-hours.widget` from the widgets folder. Ask before you delete `~/L
 
 ## Changing the code
 
-- A push to `main` runs `tests/mac.sh` on real Macs in GitHub Actions. Only if it passes does the `release` branch move, and every installed widget picks that up within an hour. Never push to `release` by hand.
+- A push to `main` runs `tests/mac.sh` on a real Mac in GitHub Actions. Only if it passes on the Intel Mac does the `release` branch move (the Apple silicon run is extra, because those machines are often not available), and every installed widget picks that up within an hour. Never push to `release` by hand.
 - `update.jsx` does not update itself, so keep it small and right. `index.jsx` must end with the line `// end of laptop-hours`, or the updater ignores it.
 - A new setting needs a default in the destructuring at the top of `index.jsx`, because installed `lib/settings.js` files do not get it.
 - `command` runs in `bash` every 20 seconds with macOS tools only (`ioreg`, `awk`, `tail`, `cut`, `date`). Keep it working with bash 3.2 and BSD awk, and print nothing to stderr: Übersicht treats that as an error.

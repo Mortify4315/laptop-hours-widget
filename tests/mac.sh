@@ -5,7 +5,7 @@
 set -eu
 widgets="$HOME/Library/Application Support/Übersicht/widgets"; w="$widgets/laptop-hours.widget"
 data="$HOME/Library/Application Support/Laptop Hours"; mkdir -p shots
-fail() { echo "FAIL: $1"; exit 1; }
+fail() { echo "FAIL: $1"; screencapture -x shots/fail.png || true; exit 1; }
 until_ok() { local n=$1; shift; for _ in $(seq "$n"); do "$@" && return 0; sleep 1; done; return 1; }
 page() { "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --no-first-run --user-data-dir="$(mktemp -d)" --virtual-time-budget=20000 --dump-dom "http://127.0.0.1:41416/1" 2>/dev/null; }
 
@@ -14,6 +14,8 @@ idle=$(ioreg -c IOHIDSystem | awk '/"HIDIdleTime"/ { print $NF / 1000000000; exi
 echo "idle: $idle"; [ -n "$idle" ] || fail "ioreg gives no HIDIdleTime"
 
 ls -d /Applications/*bersicht.app >/dev/null 2>&1 || brew install --quiet --cask ubersicht
+# There is no one here to confirm the "downloaded from the internet" dialog.
+xattr -dr com.apple.quarantine /Applications/*bersicht.app
 mkdir -p "$w/lib" "$data"
 cp laptop-hours.widget/*.jsx "$w/"; cp laptop-hours.widget/lib/settings.js "$w/lib/"
 # Nobody types on this machine, so do not count it as away. Updates stay off: this checkout is under test.

@@ -33,7 +33,7 @@ Edit `laptop-hours.widget/lib/settings.js`: colours, size, position, and how man
 
 ## Updates
 
-The widget updates itself. Once an hour it checks this repository for a new version, and it keeps your settings and hours. A version is only handed out after it has passed an automatic test on real Macs. Set `AUTO_UPDATE` to `false` in the settings to stay on the version you have.
+The widget updates itself. Once an hour it checks this repository for a new version, and it keeps your settings and hours. A version is only handed out after it has passed an automatic test on a real Mac. Set `AUTO_UPDATE` to `false` in the settings to stay on the version you have.
 
 ## Privacy
 
