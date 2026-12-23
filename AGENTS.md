@@ -47,7 +47,7 @@ curl -fL -o "$tmp/u.zip" https://tracesof.net/uebersicht/releases/Uebersicht-1.6
 ditto -xk "$tmp/u.zip" "$tmp" && mv "$tmp"/*bersicht.app /Applications/
 ```
 
-Then start it once, so it creates its widgets folder. The first time, macOS asks whether to open an app downloaded from the internet, and `open` waits for the answer. Tell the person to click **Open** before you run this:
+Then start it once, so it creates its widgets folder. The first time, macOS asks whether to open an app downloaded from the internet, and `open` waits for the answer. Tell the person to click **Open** before you run this. Übersicht then asks if it may check for its own updates: that choice is theirs.
 
 ```bash
 open /Applications/*bersicht.app && sleep 5

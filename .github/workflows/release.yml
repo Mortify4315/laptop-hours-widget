@@ -15,7 +15,6 @@ jobs:
       - uses: actions/checkout@v4
       - run: bash tests/mac.sh
         timeout-minutes: 6
-        env: { TZ: Asia/Jakarta }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "shots-${{ github.job }}", path: shots }
