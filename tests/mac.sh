@@ -19,7 +19,7 @@ cp laptop-hours.widget/*.jsx "$w/"; cp laptop-hours.widget/lib/settings.js "$w/l
 # Nobody types on this machine, so do not count it as away. Updates stay off: this checkout is under test.
 sed -i '' -e 's/AWAY_AFTER = 5/AWAY_AFTER = 100000/' -e 's/AUTO_UPDATE = true/AUTO_UPDATE = false/' "$w/lib/settings.js"
 python3 tests/sample.py > "$data/minutes.txt"
-open -b tracesOf.Uebersicht
+open /Applications/*bersicht.app
 until_ok 60 curl -sf -o /dev/null http://127.0.0.1:41416/ || fail "Übersicht does not start"
 
 counted() { [ "$(tail -n 1 "$data/minutes.txt" | cut -d ' ' -f 1)" -ge $(( $(date +%s) / 60 - 1 )) ]; }
@@ -34,7 +34,7 @@ screencapture -x shots/desktop.png || echo "no screenshot"
 if curl -fsSL -o shots/release.jsx https://raw.githubusercontent.com/Mortify4315/laptop-hours-widget/release/laptop-hours.widget/index.jsx; then
   echo 'export const render = ( => broken' > "$w/index.jsx"
   sed -i '' 's/AUTO_UPDATE = false/AUTO_UPDATE = true/' "$w/lib/settings.js"
-  pkill -f bersicht || true; sleep 3; open -b tracesOf.Uebersicht
+  pkill -f bersicht || true; sleep 3; open /Applications/*bersicht.app
   until_ok 60 cmp -s shots/release.jsx "$w/index.jsx" || fail "the updater did not repair index.jsx"
   sleep 5; page > shots/repaired.html || true
   grep -q "last 7 days" shots/repaired.html || fail "the repaired widget does not show"

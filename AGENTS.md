@@ -50,7 +50,7 @@ ditto -xk "$tmp/u.zip" "$tmp" && mv "$tmp"/*bersicht.app /Applications/
 Then start it once, so it creates its widgets folder:
 
 ```bash
-open -b tracesOf.Uebersicht && sleep 5
+open /Applications/*bersicht.app && sleep 5
 ```
 
 If macOS shows a dialog about opening a downloaded app, ask the person to confirm it.
